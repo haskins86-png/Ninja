@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14352a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ninja del Bosc">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Ninja del Bosc</title>
+<style>
+:root{--bosc:#14352a;--llum:#ffc94a;--corall:#ff6b57;--menta:#7be0a8;--paper:#fff8e6;
+--font:"Arial Rounded MT Bold","Avenir Next Rounded","Nunito","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bosc);font-family:var(--font);touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
+.scr.on{display:flex}
+.scr>*{pointer-events:auto}
+h1{margin:4vh 0 0;font-size:clamp(44px,9vw,104px);line-height:.95;color:var(--llum);text-align:center;letter-spacing:.01em;
+-webkit-text-stroke:6px #1b2733;paint-order:stroke fill;text-shadow:0 8px 0 #1b2733,0 18px 30px rgba(0,0,0,.35)}
+.sub{margin:1.4vh 0 0;color:#fff;font-size:clamp(16px,2.6vw,26px);text-shadow:0 2px 0 #1b2733,0 0 12px rgba(0,0,0,.5)}
+.btn{font:inherit;font-size:clamp(22px,3.6vw,36px);color:#1b2733;background:var(--llum);border:4px solid #1b2733;border-radius:999px;
+padding:.45em 1.6em;box-shadow:0 8px 0 #1b2733;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(6px);box-shadow:0 2px 0 #1b2733}
+.btn.alt{background:var(--menta)}.btn.red{background:var(--corall);color:#fff}
+#t-go{position:absolute;bottom:calc(3% + env(safe-area-inset-bottom))}
+.card{background:var(--paper);border:5px solid #1b2733;border-radius:32px;box-shadow:0 10px 0 #1b2733,0 30px 60px rgba(0,0,0,.4);padding:2.2vh 3vw;color:#1b2733}
+#levels{justify-content:center;background:rgba(10,30,22,.55);backdrop-filter:blur(6px)}
+#levels .card{width:min(92vw,880px);max-height:92vh;overflow:auto;touch-action:pan-y}
+#levels h2,#end h2,#pause h2{margin:0 0 1vh;font-size:clamp(26px,4.4vw,44px);text-align:center}
+.w{display:flex;align-items:center;gap:2vw;margin:1.2vh 0}
+.w b{flex:0 0 28%;font-size:clamp(14px,2.2vw,22px)}
+.lv{display:flex;gap:1.2vw;flex:1}
+.l{flex:1;aspect-ratio:1/1;max-width:96px;font:inherit;font-size:clamp(20px,3.4vw,34px);border:4px solid #1b2733;border-radius:22px;background:var(--menta);color:#1b2733;
+box-shadow:0 6px 0 #1b2733;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1}
+.l:active{transform:translateY(4px);box-shadow:0 2px 0 #1b2733}
+.l small{font-size:.5em;letter-spacing:.05em;margin-top:.2em;color:#d98a00}
+.l[disabled]{background:#c9c4b3;color:#8c8775;box-shadow:0 6px 0 #6d6858;cursor:default}
+#end,#pause{justify-content:center;background:rgba(10,30,22,.5)}
+#end .card,#pause .card{width:min(90vw,560px);text-align:center}
+.m{display:flex;align-items:center;gap:12px;text-align:left;font-size:clamp(16px,2.6vw,24px);margin:1vh 0;padding:.5em .8em;border-radius:18px;background:#fff;border:3px solid #1b2733}
+.m i{font-style:normal;flex:0 0 1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;background:#e4dfcc;font-size:1.1em}
+.m.ok i{background:var(--menta)}
+.big{font-size:clamp(40px,8vw,72px);letter-spacing:.1em;margin:.5vh 0;color:var(--llum);-webkit-text-stroke:3px #1b2733;paint-order:stroke fill}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:2vh}
+.row .btn{font-size:clamp(16px,2.6vw,24px);padding:.45em 1.1em}
+#pb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:56px;height:56px;border-radius:50%;
+font-size:24px;border:4px solid #1b2733;background:var(--paper);box-shadow:0 5px 0 #1b2733;display:none;cursor:pointer;color:#1b2733}
+#pb.on{display:block}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="pb" aria-label="Pausa">❚❚</button>
+
+<div id="title" class="scr on">
+  <h1>Ninja<br>del Bosc</h1>
+  <p class="sub">Toca un ninja per triar-lo</p>
+  <button class="btn" id="t-go">Juga!</button>
+</div>
+
+<div id="levels" class="scr">
+  <div class="card"><h2>Tria una missió</h2><div id="grid"></div>
+  <div class="row"><button class="btn alt" id="l-back">Enrere</button></div></div>
+</div>
+
+<div id="end" class="scr">
+  <div class="card"><h2 id="e-t">Molt bé!</h2><div class="big" id="e-s"></div><div id="e-m"></div>
+  <div class="row"><button class="btn alt" id="e-lv">Missions</button><button class="btn" id="e-re">Repetir</button><button class="btn red" id="e-nx">Següent</button></div></div>
+</div>
+
+<div id="pause" class="scr">
+  <div class="card"><h2>Pausa</h2>
+  <div class="row"><button class="btn alt" id="p-lv">Missions</button><button class="btn red" id="p-go">Continuar</button></div></div>
+</div>
+
+<script src="game.js"></script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
