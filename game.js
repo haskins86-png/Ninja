@@ -84,9 +84,7 @@ function noteAt(f,t,d,type,vol){const o=AC.createOscillator(),g=AC.createGain();
 let voices=[];const hasTTS='speechSynthesis'in window;
 function loadV(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
 if(hasTTS){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
-function say(t){if(!save.veu||!hasTTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
- const v=voices.find(v=>/^ca/i.test(v.lang))||voices.find(v=>/^es/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}else u.lang='ca-ES';
- u.rate=.95;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!save.veu)return;if(window.VEU)VEU.say(t)}
 
 /* =====================================================================
    FONS: capes del bosc pre-renderitzades (parallax)
@@ -345,17 +343,17 @@ function drawParts(cam,dt){
 /* =====================================================================
    NIVELLS I MISSIONS
    ===================================================================== */
-const D={log:[70,48],rock:[74,64],big:[96,150],pond:[180,0],mush:[96,74]};
+const D={twin:[160,48],log:[70,48],rock:[74,64],big:[96,150],pond:[180,0],mush:[96,74]};
 function third(li){if(li<5)return'flip';const o=['flip','glide'];if(WORLDS[li/5|0].pool.includes('mush'))o.push('bounce');return o[li%o.length]}
 function levelInfo(li){
  const wi=li/5|0,k=li%5;let pool=WORLDS[wi].pool.slice();
- if(li===0)pool=['log'];else if(li===1)pool=['log','rock'];
- const cakes=li===LAST?1:Math.min(3,1+(li>=2)+(li>=9)),chops=li<4?1:li<12?2:3;
+ if(li===0)pool=['log'];else if(li===1)pool=['log','rock'];if(li>=3)pool.push('twin');
+ const cakes=li===LAST?1:Math.min(3,1+(li>=2)+(li>=9)),chops=li<2?1:li<9?2:3;
  return{wi,k,pool,cakes,chops,len:li===LAST?5600:2900+li*95,th:third(li)}}
 function build(li){
  const L=levelInfo(li),r=rng(li*131+7),items=[];let x=820,totS=0,mush=0,n=0,len=L.len;
  const cakeAt=[];if(li!==LAST)for(let i=1;i<=L.cakes;i++)cakeAt.push(len*i/(L.cakes+1));
- const gap=Math.max(450,620-li*7),stop=()=>len-(li===LAST?1150:640);
+ const gap=Math.max(390,570-li*7),stop=()=>len-(li===LAST?1150:640);
  while(x<stop()||cakeAt.length){
   if(cakeAt.length&&(cakeAt[0]<x+200||x>=stop())){cakeAt.shift();items.push({t:'cake',x:x+60,chops:L.chops,hits:0,col:r()*4|0});x+=470;if(x>len-300)len=x+420;continue}
   let t=L.pool[Math.floor(r()*L.pool.length)];n++;
@@ -371,7 +369,7 @@ function build(li){
  items.sort((a,b)=>a.x-b.x);
  return{items,len,totS,totC:items.filter(i=>i.t==='cake').length,mush}}
 function missions(li,b){
- const L=levelInfo(li),need=Math.ceil(b.totS*.5);
+ const L=levelInfo(li),need=Math.ceil(b.totS*.65);
  const th={flip:['🌀','Fes 3 voltes de ninja','flips',3],glide:['🪽','Vola 2 segons (mantén el dit)','glideT',2],bounce:['🍄','Salta sobre 2 bolets','bounces',2]}[L.th];
  return[['⭐','Recull '+need+' estrelles','stars',need],['🎂',li===LAST?'Talla el pastís gegant':'Talla '+b.totC+(b.totC>1?' pastissos':' pastís'),'cakes',b.totC],th]}
 function speech(li,b){
@@ -392,7 +390,7 @@ function begin(li){const b=build(li);
   stars:0,cakes:0,flips:0,glideT:0,bounces:0,state:'run',inv:0,stun:0,ct:0,hit:false,wait:null,paused:false,blink:0,tip:null,tutor:li===0?2:0,said:{},endT:0};
  parts=[];state='play';show(null);$('pb').classList.add('on');$('rot').classList.add('can');musI=0}
 function tip(s,dur,voice){if(!G)return;G.tip={s,t:dur||3};if(voice)say(voice===true?s:voice)}
-function speed(){return 205+G.li*3}
+function speed(){return 225+G.li*4}
 function nextOb(range){for(const it of G.items){if(!it.w||it.t==='mush')continue;if(it.x+it.w<G.wx-10)continue;if(it.x-G.wx>range)return null;return it}return null}
 function startFlip(d){G.flip=true;G.spin=0;G.spinDur=d;G.flips++}
 function act(){
@@ -401,7 +399,7 @@ function act(){
  if(G.state!=='run'||G.stun>0)return;
  if(G.py<=0){
   const ob=nextOb(430);
-  if(ob){const oc=ob.x+ob.w/2,Dd=Math.max(2*(oc-G.wx),ob.w+250),ap=ob.t==='pond'?110:ob.h+85;
+  if(ob){const hd=G.li/LAST,oc=ob.x+ob.w/2,ext=G.li===0?600:300-220*hd,dm=ob.w+(G.li===0?250:200-120*hd),Dd=Math.min(Math.max(2*(oc-G.wx),dm),dm+ext),ap=ob.t==='pond'?110:ob.h+85-25*hd;
    const Tt=Math.max(Math.sqrt(8*ap/GRAV),Dd/650,.72);G.vx=Dd/Tt;G.vy=GRAV*Tt/2;
    if(ob.h>100){startFlip(Tt*.9);SFX.flip()}else SFX.jump()}
   else{G.vx=speed();G.vy=700;SFX.jump()}
@@ -496,7 +494,7 @@ function render(dt){
  const cam=G.wx-PX,t=G.t;
  drawBG(cam,G.wi,t);drawGround(cam,G.wi);
  for(const it of G.items){const sx=it.x-cam;if(sx<-320||sx>W+320)continue;
-  if(it.t==='log')dLog(sx,it.w,it.h);else if(it.t==='rock')dRock(sx,it.w,it.h);else if(it.t==='big')dBig(sx,it.w,it.h);else if(it.t==='pond')dPond(sx,it.w,t);
+  if(it.t==='log')dLog(sx,it.w,it.h);else if(it.t==='twin'){dLog(sx,74,it.h);dLog(sx+86,74,it.h)}else if(it.t==='rock')dRock(sx,it.w,it.h);else if(it.t==='big')dBig(sx,it.w,it.h);else if(it.t==='pond')dPond(sx,it.w,t);
   else if(it.t==='mush')dMush(sx,it.w,it.h,it,t);else if(it.t==='cake')dCake(sx,it,t);else if(it.t==='star'&&!it.got)dStar(sx,GY-it.y,t,it.x)}
  if(G.len-cam<W+300)dGoal(G.len-cam+40,t);
  const ny=GY-G.py,sh=Math.max(.3,1-G.py/420);
@@ -548,7 +546,7 @@ $('p-go').onclick=()=>{G.paused=false;show(null);$('pb').classList.add('on')};
 $('p-lv').onclick=()=>toMenu('levels');
 const togUI=()=>{$('t-snd').classList.toggle('off',!save.snd);$('t-snd').textContent=save.snd?'🔊':'🔇';$('t-veu').classList.toggle('off',!save.veu)};
 $('t-snd').onclick=()=>{save.snd=save.snd?0:1;store();togUI();audio();SFX.tap()};
-$('t-veu').onclick=()=>{save.veu=save.veu?0:1;store();togUI();if(save.veu)say('Hola!');else if(hasTTS)speechSynthesis.cancel()};
+$('t-veu').onclick=()=>{audio();VEU.panel(()=>!!save.veu,v=>{save.veu=v?1:0;store();togUI()})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat){audio();hold=true;act()}}});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')hold=false});

@@ -37,3 +37,7 @@ tanca'l i torna'l a obrir (o canvia `ninja-bosc-v2` per `ninja-bosc-v3` a `sw.js
 - Noms i colors dels ninges: `NINJAS` al principi de `game.js`.
 - Boscos i colors: `WORLDS`.
 - Velocitat: funció `speed()`. Dificultat i longitud: `levelInfo()` i `build()`.
+
+## Veu més natural
+Toca 🗣️ per triar i provar la veu (el joc tria sol la més natural de la tauleta).
+Per tenir una veu més humana: iPad → Configuració → Accessibilitat → Contingut llegit → Veus → Català → **Montserrat (millorada)** o **Jordi (millorada)**. Android: motor de text a veu de Google amb les dades de veu en català.
